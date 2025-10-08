@@ -7,6 +7,6 @@ import lombok.Setter;
 public class CartItemDto {
     private long productId;
     private String productName;
-    private Double productPrice;
-    private Double rating;
+    private double productPrice;
+    private double rating;
 }

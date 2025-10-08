@@ -14,14 +14,14 @@ import java.util.Map;
 public class CartDto {
     private long userId;
     private long cartId;
-    private Map<CartItemDto, Integer> items;
+    private List<ProductDto> items;
 
-    public static CartDto from(Cart cart, Map<CartItemDto, Integer> dto) {
+    public static CartDto from(Cart cart, List<ProductDto> dto) {
         CartDto cartDto = new CartDto();
         cartDto.userId = cart.getUserId();
         cartDto.cartId = cart.getId();
-        cartDto.setItems(new HashMap<>());
-        cartDto.getItems().putAll(dto);
+        cartDto.setItems(new ArrayList<>());
+        cartDto.getItems().addAll(dto);
         return cartDto;
     }
 }
