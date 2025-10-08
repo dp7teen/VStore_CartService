@@ -2,6 +2,7 @@ package com.dp.vstore_cartservice.services;
 
 import com.dp.vstore_cartservice.dtos.CartDto;
 import com.dp.vstore_cartservice.dtos.CartItemDto;
+import com.dp.vstore_cartservice.dtos.ProductDto;
 import com.dp.vstore_cartservice.exceptions.CartNotAvailableException;
 import com.dp.vstore_cartservice.exceptions.NothingToRemoveException;
 import com.dp.vstore_cartservice.exceptions.ProductNotAvailableToAddException;
@@ -40,24 +41,32 @@ public class CartServiceImpl implements CartService {
             ));
         }
         Cart cart = null;
-        CartItem cartItem = new CartItem();;
+        CartItem cartItem = new CartItem();
         if (optionalCart.isPresent()) {
             cart = optionalCart.get();
             cartItem.setProductId(productId);
             cartItem.setQuantity(quantity);
+            cartItem.setCart(optionalCart.get());
+            cartItemRepository.save(cartItem);
+
             cart.setLastModifiedAt(new Date());
             cart.getItems().add(cartItem);
+            cartRepository.save(cart);
         }
         else {
             cart = new Cart();
-            cartItem.setProductId(productId);
-            cartItem.setQuantity(quantity);
             cart.setUserId(userId);
             cart.setItems(new ArrayList<>());
+            cartRepository.save(cart);
+
+            cartItem.setProductId(productId);
+            cartItem.setQuantity(quantity);
+            cartItem.setCart(cart);
+            cartItemRepository.save(cartItem);
+
             cart.getItems().add(cartItem);
+            cartRepository.save(cart);
         }
-        cartRepository.save(cart);
-        cartItemRepository.save(cartItem);
         return String.format("Successfully added %s", productId);
     }
 
@@ -102,17 +111,17 @@ public class CartServiceImpl implements CartService {
         Optional<Cart> optionalCart = cartRepository.findByUserId(userId);
         if (optionalCart.isEmpty()) {
             Cart cart = createCart(userId);
-            return CartDto.from(cart, new HashMap<>());
+            return CartDto.from(cart, new ArrayList<>());
         }
         Cart cart = optionalCart.get();
         if (cart.getItems().isEmpty()) {
-            return CartDto.from(cart, new HashMap<>());
+            return CartDto.from(cart, new ArrayList<>());
         }
         else {
-            Map<CartItemDto, Integer> dtos = new HashMap<>();
+            List<ProductDto> dtos = new ArrayList<>();
             for (CartItem cartItem : cart.getItems()) {
                 CartItemDto dto = productClient.getProduct(cartItem.getProductId());
-                dtos.put(dto, cartItem.getQuantity());
+                dtos.add(new ProductDto(dto, cartItem.getQuantity()));
             }
             return CartDto.from(cart, dtos);
         }
