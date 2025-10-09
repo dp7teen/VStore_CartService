@@ -33,13 +33,13 @@ public class ProductClient {
 
     @Cacheable(value = "products", key = "#productId")
     public CartItemDto getProduct(Long productId) throws Exception {
-        String url = "http://localhost:8999/api/products/" + productId;
+        String url = "http://product-service:9091/api/products/" + productId;
         HttpEntity<?> entity = new HttpEntity<>(getHttpHeaders());
         return restTemplate.exchange(url, HttpMethod.GET, entity, CartItemDto.class).getBody();
     }
 
     public Boolean checkProductAvailability(Long productId, int quantity) throws Exception {
-        String url = "http://localhost:8999/api/products/stock/" + productId;
+        String url = "http://product-service:9091/api/products/stock/" + productId;
         HttpEntity<?> entity = new HttpEntity<>(getHttpHeaders());
         Map<String, Integer> availability = restTemplate.exchange(url, HttpMethod.GET, entity, Map.class).getBody();
         return  availability.get("stock") >= quantity;
